@@ -184,31 +184,40 @@ def create_books():
     print(f"✅ Đã tạo {len(books)} cuốn sách!")
     return books
 
-def create_orders():
+def create_orders(users):
     """Tạo đơn hàng mẫu"""
     print("\n📦 Đang tạo đơn hàng...")
     
+    # Tìm users theo username
+    tt_user = next((u for u in users if u.username == 'tt'), None)
+    dlinh_user = next((u for u in users if u.username == 'dlinh'), None)
+    hoangvy_user = next((u for u in users if u.username == 'hoangvy'), None)
+    
+    if not all([tt_user, dlinh_user, hoangvy_user]):
+        print("❌ Không tìm thấy đủ users để tạo đơn hàng!")
+        return []
+    
     orders_data = [
         {
-            'user_id': 2,  # tt
+            'user': tt_user,
             'total': 278000,
             'status': 'pending',
             'items': 'Nhà Giả Kim x1, Sapiens x1'
         },
         {
-            'user_id': 3,  # dlinh
+            'user': dlinh_user,
             'total': 284000,
             'status': 'pending',
             'items': 'Atomic Habits x1, Chiến Lược Đại Dương Xanh x1'
         },
         {
-            'user_id': 4,  # hoangvy
+            'user': hoangvy_user,
             'total': 244000,
             'status': 'pending',
             'items': 'Tuổi Trẻ Đáng Giá Bao Nhiêu x1, Tư Duy Nhanh Và Chậm x1'
         },
         {
-            'user_id': 4,  # hoangvy
+            'user': hoangvy_user,
             'total': 95000,
             'status': 'completed',
             'items': 'Đắc Nhân Tâm x1'
@@ -218,7 +227,7 @@ def create_orders():
     orders = []
     for order_data in orders_data:
         order = Order(
-            user_id=order_data['user_id'],
+            user_id=order_data['user'].id,
             total=order_data['total'],
             status=order_data['status'],
             items=order_data['items'],
@@ -226,26 +235,34 @@ def create_orders():
         )
         db.session.add(order)
         orders.append(order)
-        print(f"  ✓ Tạo đơn hàng: User {order_data['user_id']} - {order_data['total']:,}đ")
+        print(f"  ✓ Tạo đơn hàng: {order_data['user'].username} - {order_data['total']:,}đ")
     
     db.session.commit()
     print(f"✅ Đã tạo {len(orders)} đơn hàng!")
     return orders
 
-def create_cart_items():
+def create_cart_items(users, books):
     """Tạo giỏ hàng mẫu"""
     print("\n🛒 Đang tạo giỏ hàng...")
     
+    # Tìm admin user và sách Atomic Habits
+    admin_user = next((u for u in users if u.username == 'admin'), None)
+    atomic_book = next((b for b in books if 'Atomic' in b.title), None)
+    
+    if not admin_user or not atomic_book:
+        print("⚠️  Không thể tạo giỏ hàng mẫu")
+        return
+    
     # Admin có 1 sản phẩm trong giỏ (Atomic Habits)
     cart_item = Cart(
-        user_id=1,
-        book_id=4,
+        user_id=admin_user.id,
+        book_id=atomic_book.id,
         quantity=1
     )
     db.session.add(cart_item)
     db.session.commit()
     
-    print("  ✓ Tạo giỏ hàng cho admin")
+    print(f"  ✓ Tạo giỏ hàng cho {admin_user.username}: {atomic_book.title}")
     print("✅ Đã tạo giỏ hàng!")
 
 def main():
@@ -267,8 +284,8 @@ def main():
             # Tạo dữ liệu mới
             users = create_users()
             books = create_books()
-            orders = create_orders()
-            create_cart_items()
+            orders = create_orders(users)
+            create_cart_items(users, books)
             
             print("\n" + "=" * 60)
             print("✅ HOÀN TẤT IMPORT DỮ LIỆU!")

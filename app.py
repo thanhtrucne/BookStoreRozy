@@ -6,8 +6,8 @@ from datetime import datetime
 from functools import wraps
 
 app = Flask(__name__)
-#app.config['SECRET_KEY'] = 'your-secret-key-here'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://book_store_sql_user:wfcjH1HyloTKgWBbLjsC1VwQ8l2dflAn@dpg-d3j0he6mcj7s739iub3g-a.oregon-postgres.render.com/book_store_sql'
+app.config['SECRET_KEY'] = 'your-secret-key-here'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://bookstorerozydb_user:PbOhqXT2lxgp0si7nkWhL8qFCSbyE3YU@dpg-d3j7htripnbc73elcveg-a.oregon-postgres.render.com/bookstorerozydb'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
